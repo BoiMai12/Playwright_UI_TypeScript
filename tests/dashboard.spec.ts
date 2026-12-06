@@ -3,18 +3,13 @@ import { test, expect } from '../fixtures/test.fixture';
 const EXPECTED_MENU = ['Admin', 'PIM', 'Leave', 'Time', 'Recruitment', 'My Info',
     'Performance', 'Dashboard', 'Directory', 'Maintenance', 'Claim', 'Buzz']
 
-test.beforeEach(async ({ page, loginPage }) => {
-    await loginPage.navigate();
-    await loginPage.login(
-        process.env.HRM_USERNAME ?? 'Admin',
-        process.env.HRM_PASSWORD ?? 'admin123',
-    )
+test.beforeEach(async ({ page, dashboardPage }) => {
+    await dashboardPage.navigate();
     await expect(page).toHaveURL(/dashboard/);
-})
+});
 
 test.describe('Sidepanel UI', () => {
     test(`Sidepanel toggle collapse and expands on the menu`, async ({ page, dashboardPage }) => {
-
 
         //Initial state: expanded
         await expect(dashboardPage.toggleButton).toBeVisible();
@@ -36,18 +31,22 @@ test.describe('Sidepanel UI', () => {
 
     })
 
-    test(`Sidepanel has the correct menu items`, async ({ page, dashboardPage }) => {
+    test(`Sidepanel has the correct menu items`, async ({ page, context, dashboardPage }) => {
 
         await expect(dashboardPage.menuItems).toHaveCount(EXPECTED_MENU.length);
         const count = await dashboardPage.menuItems.count();
         console.log(`Number menu items: `, count)
         await expect(dashboardPage.menuItems).toHaveText(EXPECTED_MENU);
+        const storage = await context.cookies();
+        console.log('coookie', storage )
 
     })
 
-    test(`clicking a menu item makes it active`, async ({ page, dashboardPage }) => {
+    test(`clicking a menu item makes it active`, async ({ page, context, dashboardPage }) => {
         await dashboardPage.menuItem('Admin').click();
         await expect(page).toHaveURL(/admin/);
+        const storage = await context.cookies();
+        console.log('coookie', storage )
         await expect(dashboardPage.activeMenuItem()).toHaveCount(1);
         await expect(dashboardPage.activeMenuItem()).toHaveText('Admin')
     })

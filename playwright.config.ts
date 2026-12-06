@@ -1,4 +1,3 @@
-
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -11,6 +10,7 @@ dotenv.config({
   path: path.resolve(process.cwd(), `ENV/.env.${testEnv}`)
 });
 
+export const STORAGE_STATE = 'playwright/.auth/user.json';
 // 3. Configure Playwright
 export default defineConfig({
   testDir: './tests',
@@ -24,14 +24,14 @@ export default defineConfig({
   },
 
   projects: [
+    {name: 'setup', testMatch: /.*\.setup\.ts/},
     {
       name: 'chromium',
       use: {
-        ...devices['Desktop Chrome'], launchOptions: {
-          // slowMo: 1000 // 1 second between Playwright operations
-        }
+        ...devices['Desktop Chrome'], 
+        storageState: STORAGE_STATE,
       },
-
+      dependencies: ['setup']
     },
   ],
 

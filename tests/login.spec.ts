@@ -1,7 +1,8 @@
 import { test, expect } from '../fixtures/test.fixture';
 
-
-test(`login successfully`, async ({ page, loginPage }) => {
+// Login tests must start logged out: skip the fixture's saved session
+test.use({ storageState: { cookies: [], origins: [] } });
+test(`login successfully`, async ({ page, context, loginPage }) => {
 
     await loginPage.navigate();
     console.log(`Current URL: ${page.url()}`);
@@ -12,6 +13,8 @@ test(`login successfully`, async ({ page, loginPage }) => {
 
     )
     await expect(page).toHaveURL(/dashboard/)
+    const storageCookie = await context.cookies();
+    console.log(`cookie after login`, storageCookie)
 });
 
 
