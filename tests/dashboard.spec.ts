@@ -9,7 +9,7 @@ test.beforeEach(async ({ page, dashboardPage }) => {
 });
 
 test.describe('Sidepanel UI', () => {
-    test(`Sidepanel toggle collapse and expands on the menu`, async ({ page, dashboardPage }) => {
+    test(`Sidepanel toggle collapse and expands on the menu`,{ tag: '@regression' }, async ({ page, dashboardPage }) => {
 
         //Initial state: expanded
         await expect(dashboardPage.toggleButton).toBeVisible();
@@ -31,7 +31,7 @@ test.describe('Sidepanel UI', () => {
 
     })
 
-    test(`Sidepanel has the correct menu items`, async ({ page, context, dashboardPage }) => {
+    test(`Sidepanel has the correct menu items`, {tag: ['@smoke', '@critical']}, async ({ page, context, dashboardPage }) => {
 
         await expect(dashboardPage.menuItems).toHaveCount(EXPECTED_MENU.length);
         const count = await dashboardPage.menuItems.count();
@@ -42,7 +42,7 @@ test.describe('Sidepanel UI', () => {
 
     })
 
-    test(`clicking a menu item makes it active`, async ({ page, context, dashboardPage }) => {
+    test(`clicking a menu item makes it active`,{ tag: '@regression' }, async ({ page, context, dashboardPage }) => {
         await dashboardPage.menuItem('Admin').click();
         await expect(page).toHaveURL(/admin/);
         const storage = await context.cookies();
@@ -51,7 +51,7 @@ test.describe('Sidepanel UI', () => {
         await expect(dashboardPage.activeMenuItem()).toHaveText('Admin')
     })
 
-    test(`each menu item has icon and text`, async ({ page, dashboardPage }) => {
+    test(`each menu item has icon and text`,{tag: ['@smoke', '@regression']}, async ({ page, dashboardPage }) => {
         const items = dashboardPage.menuItems;
         const count = await items.count();
 
@@ -63,20 +63,20 @@ test.describe('Sidepanel UI', () => {
         }
     })
 
-    test(`search filters the menu`, async ({ page, dashboardPage }) => {
+    test(`search filters the menu`,{tag: ['@smoke', '@regression']}, async ({ page, dashboardPage }) => {
         await dashboardPage.searchMenuItem('adm');
 
         expect(dashboardPage.menuItems.count()).toBeGreaterThan(1)
         expect(dashboardPage.menuItems).toHaveText('Admin')
     })
 
-    test(`search with no match shows no item`, async ({ page, dashboardPage }) => {
+    test(`search with no match shows no item`,{tag: ['@smoke', '@regression']}, async ({ page, dashboardPage }) => {
         await dashboardPage.searchMenuItem('abcdef');
         expect(dashboardPage.menuItems).toHaveCount(0)
         expect(dashboardPage.menuItems).not.toHaveText('abcdef')
     })
 
-    test(`clearing the search shows all items again`, async ({ page, dashboardPage }) => {
+    test(`clearing the search shows all items again`,{tag: [ '@regression']}, async ({ page, dashboardPage }) => {
         await dashboardPage.searchMenuItem('adm');
         expect(dashboardPage.menuItems.count()).toBeGreaterThan(1)
         await dashboardPage.clearSearchBox();
@@ -88,7 +88,7 @@ test.describe('Sidepanel UI', () => {
 
 test.describe('Responsive', () => {
     test.use({ viewport: { width: 375, height: 667 } });
-    test(`sidepanel is hidden on mobile`, async ({ page, dashboardPage }) => {
+    test(`sidepanel is hidden on mobile`, {tag: ['@smoke', '@regression']}, async ({ page, dashboardPage }) => {
         await expect(dashboardPage.panel).toBeHidden()
     })
 })
