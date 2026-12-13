@@ -1,5 +1,8 @@
 import { test, expect } from '../fixtures/test.fixture';
 
+// Login tests must start logged out: skip the fixture's saved session
+test.use({ storageState: { cookies: [], origins: [] } });
+
 
 test(`login successfully`, async ({ page, loginPage }) => {
 

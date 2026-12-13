@@ -24,6 +24,10 @@ export class DashboardPage {
         this.searchTextbox =  page.getByPlaceholder('Search');
     }
 
+    async navigate(): Promise<void>{
+        await this.page.goto('/web/index.php/dashboard/index');
+    }
+
     menuItem(name: string):Locator{
         return this.panel.getByRole('link', {name, exact: true})
     }
@@ -46,9 +50,12 @@ export class DashboardPage {
     async clickOnMenuItem(name: string): Promise<void>{
         await this.menuItem(name).click();
     }
+    async searchMenuItem(name: string): Promise<void>{
+        await this.searchTextbox.fill(name);
+    }
 
-    async searchMenuItem(name: string){
-        await this.searchMenuItem.fill('')
+    async clearSearchBox(): Promise<void>{
+        await this.searchTextbox.clear()
     }
 
 

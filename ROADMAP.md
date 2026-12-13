@@ -2,8 +2,9 @@
 
 > Tick a box by changing `- [ ]` to `- [x]`.
 > Tip: with the **Markdown All in One** extension, put the cursor on a line and press `Alt+C` to toggle.
+> Legend: ☐ not started · ◐ in progress · ☑ done
 
-**Progress:** Lesson 0 ☐ · 1 ☐ · 2 ☐ · 3 ☐ · 4 ☐ · 5 ☐ · 6 ☐ · 7 ☐ · 8 ☐ · 9 ☐ · 10 ☐
+**Progress:** Lesson 0 ◐ · 1 ◐ · 2 ☐ · 3 ☐ · 4 ☐ · 5 ☐ · 6 ☐ · 7 ☐ · 8 ☐ · 9 ☐ · 10 ☐
 
 ---
 
@@ -18,25 +19,27 @@
 
 ## Lesson 0: Warm-up fixes
 - [x] Rename `USERNAME`/`PASSWORD` → `HRM_USERNAME`/`HRM_PASSWORD` (Windows already sets `USERNAME`)
-- [x ] Remove `slowMo: 1000` from `playwright.config.ts`
-- [ x] Remove `console.log` after `use()` in `fixtures/test.fixture.ts`
+  - [ ] Also rename them in `ENV/.env.uat` (it still uses `USERNAME`/`PASSWORD`)
+- [x] Remove `slowMo: 1000` from `playwright.config.ts`
+- [x] Remove `console.log` after `use()` in `fixtures/test.fixture.ts`
 - [ ] Add npm scripts: `test`, `test:uat` (with `cross-env`), `report`
-- [ x] Add `ENV/` to `.gitignore`; use GitHub Secrets in CI
-- [x ] Delete `tests/sample.spec.ts`
+- [x] Add `ENV/` to `.gitignore`
+- [ ] Use GitHub Secrets in CI (`BASE_URL`, `HRM_USERNAME`, `HRM_PASSWORD` as `env:` in `playwright.yml`; without them CI has no `BASE_URL` because `ENV/` is not committed)
+- [x] Delete `tests/sample.spec.ts`
 
 ## Lesson 1: Locators and assertions
 **Learn**
-- [ ] Locator priority: `getByRole` > `getByLabel`/`getByPlaceholder` > `getByText` > `getByTestId` > CSS/XPath
+- [x] Locator priority: `getByRole` > `getByLabel`/`getByPlaceholder` > `getByText` > `getByTestId` > CSS/XPath
 - [ ] `.filter({ hasText })`, `.filter({ has })`, chaining locators
-- [ ] Strict mode vs `nth()` / `first()`
+- [x] Strict mode vs `nth()` / `first()`
 - [ ] Assertions that retry automatically (`toBeVisible`, `toHaveText`, `toHaveCount`, `toHaveURL`)
 - [ ] `expect.soft` and `expect.poll`
 
 **Assignment: `tests/dashboard.spec.ts`**
-- [ ] Check that the sidebar shows exactly the expected menu items
-- [ ] Click **Admin** → check the URL and the "System Users" header
+- [x] Check that the sidebar shows exactly the expected menu items
+- [ ] Click **Admin** → check the URL and the "System Users" header (URL ✓, header not checked yet)
 - [ ] Find the `Admin` row in the user table and check its role cell
-- [ ] No XPath, no `waitForTimeout`
+- [x] No XPath, no `waitForTimeout`
 
 **Interview**
 - [ ] Explain why `await expect(locator).toBeVisible()` beats `expect(await locator.isVisible()).toBe(true)`
@@ -165,6 +168,30 @@
 - [ ] Clean up the data
 - [ ] Write `README.md`: framework design, how to run it, how to choose the environment
 - [ ] Push to GitHub and link it on your CV
+
+---
+
+## 🔧 Review feedback (2026-12-04)
+Fix these before ticking off Lesson 1.
+
+**Bugs: tests that cannot pass or that check nothing**
+- [ ] `pages/dashboard.page.ts` `searchMenuItem()`: calls `this.searchMenuItem.fill('')` (the method itself). Use `this.searchTextbox.fill(name)`
+- [ ] `clearSearchBox()` is used in the specs but missing from `DashboardPage`
+- [ ] `menuTexts` selector `'.oxd-text--span oxd-main-menu-item--name'` is missing a `.` before `oxd-main-menu-item--name`, so it matches nothing
+- [ ] Missing `await` before `expect(locator)...` in the icon/text, search and clear-search tests. Without `await` the assertion never runs and the test passes anyway
+- [ ] `expect(menuItems.count()).toBeGreaterThan(1)`: `count()` returns a Promise, and searching `adm` gives **1** item. Use `await expect(menuItems).toHaveCount(1)`
+- [ ] `not.toHaveText('abcdef')` after `toHaveCount(0)` adds nothing; remove it
+
+**Cleanup**
+- [ ] `tests/dashboardClaude.spec.ts` duplicates `tests/dashboard.spec.ts`, so every test runs twice. Delete one of them
+- [ ] Remove `console.log` from the tests (`login.spec.ts`, the menu-count test)
+- [ ] Typo `/bi-chevron-lef/` → `/bi-chevron-left/` in the toggle test
+- [ ] `expectMenuItemActive()` puts assertions inside the page object (see the Lesson 3 rule) and nothing calls it. Remove it or move it into the test
+- [ ] Remove unused `page` parameters from the test signatures
+- [ ] `login.spec.ts` "login failed": prefer a scoped locator (`getByRole('alert')` or the `.oxd-alert` text) over a page-wide `getByText`
+
+**Environment**
+- [ ] On 2026-12-04 the whole suite failed locally: all 18 tests timed out on `getByPlaceholder('Username')`, so the login page never rendered. Check whether the demo site was down or slow (open the trace or screenshot), then decide whether `navigate()` needs `await expect(this.usernameInput).toBeVisible()` or a longer timeout
 
 ---
 

@@ -3,14 +3,13 @@ import { test, expect } from '../fixtures/test.fixture';
 const EXPECTED_MENU = ['Admin', 'PIM', 'Leave', 'Time', 'Recruitment', 'My Info',
     'Performance', 'Dashboard', 'Directory', 'Maintenance', 'Claim', 'Buzz']
 
-test.beforeEach(async ({ page, loginPage }) => {
-    await loginPage.navigate();
-    await loginPage.login(
-        process.env.HRM_USERNAME ?? 'Admin',
-        process.env.HRM_PASSWORD ?? 'admin123',
-    )
+
+
+// Already logged in via the fixture's storageState — just open the dashboard
+test.beforeEach(async ({ page, dashboardPage }) => {
+    await dashboardPage.navigate();
     await expect(page).toHaveURL(/dashboard/);
-})
+});
 
 test.describe('Sidepanel UI', () => {
     test(`Sidepanel toggle collapse and expands on the menu`, async ({ page, dashboardPage }) => {
@@ -58,30 +57,34 @@ test.describe('Sidepanel UI', () => {
 
         for (let i = 0; i < count; i++) {
             const item = items.nth(i);
-            expect(item.locator(dashboardPage.menuIcons)).toBeVisible();
-            expect(item.locator(dashboardPage.menuTexts)).not.toBeEmpty();
+            await expect(item.locator(dashboardPage.menuIcons)).toBeVisible();
+            await expect(item.locator(dashboardPage.menuTexts)).not.toBeEmpty();
 
         }
     })
 
-    test(`search filters the menu`, async ({ page, dashboardPage }) => {
+    test(`search filters the menu`, async ({ page, context, dashboardPage }) => {
+        const storage = await context.cookies();
+        console.log('coookie', storage )
         await dashboardPage.searchMenuItem('adm');
 
-        expect(dashboardPage.menuItems.count()).toBeGreaterThan(1)
-        expect(dashboardPage.menuItems).toHaveText('Admin')
+        await expect(dashboardPage.menuItems).toHaveCount(1)
+        await expect(dashboardPage.menuItems).toHaveText(['Admin'])
     })
 
-    test(`search with no match shows no item`, async ({ page, dashboardPage }) => {
+    test(`search with no match shows no item`, async ({ page,context,  dashboardPage }) => {
+           const storage = await context.cookies();
+        console.log('coookie', storage )
+        
         await dashboardPage.searchMenuItem('abcdef');
-        expect(dashboardPage.menuItems).toHaveCount(0)
-        expect(dashboardPage.menuItems).not.toHaveText('abcdef')
+        await expect(dashboardPage.menuItems).toHaveCount(0)
     })
 
     test(`clearing the search shows all items again`, async ({ page, dashboardPage }) => {
         await dashboardPage.searchMenuItem('adm');
-        expect(dashboardPage.menuItems.count()).toBeGreaterThan(1)
+        await expect(dashboardPage.menuItems).toHaveCount(1)
         await dashboardPage.clearSearchBox();
-        expect(dashboardPage.menuItems).toHaveCount(EXPECTED_MENU.length)
+        await expect(dashboardPage.menuItems).toHaveCount(EXPECTED_MENU.length)
     })
 
 })
