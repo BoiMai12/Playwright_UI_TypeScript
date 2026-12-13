@@ -1,31 +1,51 @@
 import { test as setup, expect } from '../fixtures/test.fixture';
+import type { Browser } from '@playwright/test';
+import fs from 'fs';
+import { STORAGE_STATE } from '../playwright.config';
+import { credentials } from '../configs/credentials';
 
-import { STORAGE_STATE } from "../playwright.config";
-import fs from 'fs'
-import { from } from "node:stream/iter";
+// Set AUTH_DEBUG=1 to print each decision
+const log = (msg: string) => {
+    if (process.env.AUTH_DEBUG) console.log(`[auth] ${msg}`);
+};
 
-const SESSION_COOKIE = 'session_id';
-const BUFFER_SEC = 5 * 60;
-
-function isSessionStillValid(): boolean {
-    if (!fs.existsSync(STORAGE_STATE)) return false;
-    const state = JSON.parse(fs.readFileSync(STORAGE_STATE, 'utf-8'));
-    const cookie = state.cookies?.find((c: any) => c.name === SESSION_COOKIE);
-    if (!cookie) return false;
-    if (cookie.expires === -1) return true;
-    return cookie.expires > Date.now() / 1000 + BUFFER_SEC;
-
+/** Reads user.json. Returns undefined if it is missing, empty, broken or has no cookies. */
+function readSavedSession() {
+    try {
+        const state = JSON.parse(fs.readFileSync(STORAGE_STATE, 'utf-8'));
+        return state.cookies?.length ? state : undefined;
+    } catch {
+        return undefined;
+    }
 }
 
+/**
+ * Asks the server if the session is alive: an expired one is redirected to the login page.
+ * The file alone cannot tell us, because the cookie has no expiry date (expires: -1).
+ */
+async function isSessionAlive(browser: Browser, baseURL?: string): Promise<boolean> {
+    const page = await browser.newPage({ storageState: STORAGE_STATE, baseURL });
+    await page.goto('/web/index.php/dashboard/index');
+    const alive = /\/dashboard/.test(page.url());
+    await page.close();
+    return alive;
+}
 
-setup('authenticate', async ({ page, loginPage }) => {
-    setup.skip(isSessionStillValid(), 'Reusing saved session');
+// Runs once before all tests. Every test then starts with the session in user.json
+setup('authenticate', async ({ page, browser, baseURL, loginPage }) => {
+    if (!readSavedSession()) {
+        log('No data in user.json -> login');
+    } else if (await isSessionAlive(browser, baseURL)) {
+        log('Session alive -> reuse it, no login');
+        return;
+    } else {
+        log('Session expired -> login again');
+    }
+
     await loginPage.navigate();
-    await loginPage.login(process.env.HRM_USERNAME ?? 'Admin',
-        process.env.HRM_PASSWORD ?? 'admin123',)
-
+    await loginPage.login(credentials.username, credentials.password);
     await expect(page).toHaveURL(/dashboard/);
-    await page.context().storageState({path: STORAGE_STATE});
 
-
-})
+    await page.context().storageState({ path: STORAGE_STATE });
+    log('New session saved to user.json');
+});

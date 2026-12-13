@@ -11,7 +11,10 @@ dotenv.config({
   path: path.resolve(process.cwd(), `ENV/.env.${testEnv}`)
 });
 
-// 3. Configure Playwright
+// 3. Path where the logged-in browser state is saved 
+export const STORAGE_STATE = path.join(process.cwd(), 'playwright/.auth/user.json') 
+
+// 4. Configure Playwright
 export default defineConfig({
   testDir: './tests',
 
@@ -25,12 +28,18 @@ export default defineConfig({
 
   projects: [
     {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+    {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'], launchOptions: {
           // slowMo: 1000 // 1 second between Playwright operations
-        }
+        },
+        storageState: STORAGE_STATE,
       },
+      dependencies: ['setup']
 
     },
   ],

@@ -8,14 +8,5 @@
       "Read(./.env.*)",
       "Read(./secrets/**)"
     ]
-  },
-  "sandbox": {
-    "enabled": true,
-    "allowUnsandboxedCommands": false,
-    "failIfUnavailable": true,
-    "filesystem": {
-      "denyRead": ["~/"],
-      "allowRead": ["."]
-    }
   }
 }
