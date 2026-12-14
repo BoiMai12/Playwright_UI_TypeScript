@@ -9,6 +9,7 @@ const PLACEHOLDERS = {
 } as const;
 
 export type FieldKey = keyof typeof PLACEHOLDERS; // purpose?? why do we not declare it then can't use it
+type ButtonName = 'Add' | 'Save' | 'Cancel';
 
 export type EmployeeData = {
     firstName: string;
@@ -18,20 +19,26 @@ export type EmployeeData = {
 };
 
 export class AddEmployeePage {
-    readonly adddButton: Locator;
-    readonly saveButton: Locator;
 
-    readonly cancelButton: Locator;
     readonly employeeIdTextbox: Locator;
 
-
     constructor(private readonly page: Page) {
-        this.adddButton = page.getByRole('button', { name: 'Add', exact: true });
-        this.saveButton = page.getByRole('button', { name: 'Save', exact: true });
-        this.cancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
+
         this.employeeIdTextbox = page.locator('.oxd-input-group', { hasText: /^Employee Id$/ }).getByRole('textbox');
 
     }
+
+    button(name: ButtonName): Locator {
+        return this.page.getByRole('button', { name, exact: true })
+    }
+
+    errorMessage(placeholder: string): Locator {
+        return this.page
+            .locator('.oxd-input-group', { has: this.page.getByPlaceholder(placeholder, { exact: true }) })
+            .filter({ hasNot: this.page.locator('.oxd-input-group') })
+            .locator('.oxd-input-field-error-message')
+    }
+
     async navigateAddEmployee() {
         await this.page.goto('/web/index.php/pim/addEmployee', { waitUntil: 'load' });
     }
@@ -42,6 +49,7 @@ export class AddEmployeePage {
     }
 
     async addNewEmployee(data: EmployeeData): Promise<void> {
+
         await this.field('firstName').fill(data.firstName);
         await this.field('lastName').fill(data.lastName);
 
@@ -56,9 +64,11 @@ export class AddEmployeePage {
             await this.employeeIdTextbox.fill(randomEmployeeId());
         }
 
-        await this.saveButton.click();
+        await this.button('Save').click();
     }
 
-
+    async clickButton(name: ButtonName): Promise<void> {
+        await this.button(name).click();
+    }
 
 }

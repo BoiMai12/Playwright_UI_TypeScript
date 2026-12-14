@@ -14,7 +14,7 @@ test(`login successfully`, async ({ page, loginPage }) => {
         process.env.HRM_PASSWORD ?? 'admin123',
 
     )
-    await expect(page).toHaveURL(/dashboard/)
+    await expect(page).toHaveURL(/dashboard/);
 });
 
 

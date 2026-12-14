@@ -8,7 +8,7 @@ import { SideMenu } from "../pages/SideMenu";
 
 type MyFixtures = {
     loginPage: LoginPage;
-    menu: SideMenu;
+
     dashboardPage: DashboardPage;
     employeeListPage: EmployeeListPage;
     addEmployeePage: AddEmployeePage;
@@ -18,9 +18,6 @@ export const test = base.extend<MyFixtures>({
     loginPage: async ({ page }, use) => {
         const loginPage = new LoginPage(page);
         await use(loginPage)
-    },
-    menu: async ({page}, use) =>{
-        await use(new SideMenu(page));
     },
 
     dashboardPage: async ({ page }, use) => {
