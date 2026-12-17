@@ -4,23 +4,22 @@ import { DashboardPage } from "../pages/dashboard.page";
 import { EmployeeListPage } from "../pages/employeeList.page";
 import { AddEmployeePage } from "../pages/addEmployee.page";
 import { SideMenu } from "../pages/SideMenu";
+import { EmployeeDetailsPage } from "../pages/employeeDetails.page";
 
 
 type MyFixtures = {
     loginPage: LoginPage;
-    menu: SideMenu;
+
     dashboardPage: DashboardPage;
     employeeListPage: EmployeeListPage;
     addEmployeePage: AddEmployeePage;
+    employeeDetailPage: EmployeeDetailsPage; 
 }
 export const test = base.extend<MyFixtures>({
 
     loginPage: async ({ page }, use) => {
         const loginPage = new LoginPage(page);
         await use(loginPage)
-    },
-    menu: async ({page}, use) =>{
-        await use(new SideMenu(page));
     },
 
     dashboardPage: async ({ page }, use) => {
@@ -37,6 +36,12 @@ export const test = base.extend<MyFixtures>({
     addEmployeePage: async ({ page }, use) => {
         const addEmployeePage = new AddEmployeePage(page);
         await use(addEmployeePage)
+
+    },
+
+     employeeDetailPage: async ({ page }, use) => {
+        const employeeDetailPage = new EmployeeDetailsPage(page);
+        await use(employeeDetailPage)
 
     },
 

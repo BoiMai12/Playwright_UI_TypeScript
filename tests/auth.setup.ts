@@ -1,5 +1,5 @@
 import { test as setup, expect } from '../fixtures/test.fixture';
-import type { Browser } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import fs from 'fs';
 import { STORAGE_STATE } from '../playwright.config';
 import { credentials } from '../configs/credentials';
@@ -8,6 +8,8 @@ import { credentials } from '../configs/credentials';
 const log = (msg: string) => {
     if (process.env.AUTH_DEBUG) console.log(`[auth] ${msg}`);
 };
+
+type Cookies = Parameters<ReturnType<Page['context']>['addCookies']>[0];
 
 /** Reads user.json. Returns undefined if it is missing, empty, broken or has no cookies. */
 function readSavedSession() {
@@ -22,24 +24,26 @@ function readSavedSession() {
 /**
  * Asks the server if the session is alive: an expired one is redirected to the login page.
  * The file alone cannot tell us, because the cookie has no expiry date (expires: -1).
+ * Uses the test's own page, so only one browser window is opened.
  */
-async function isSessionAlive(browser: Browser, baseURL?: string): Promise<boolean> {
-    const page = await browser.newPage({ storageState: STORAGE_STATE, baseURL });
+async function isSessionAlive(page: Page, cookies: Cookies): Promise<boolean> {
+    await page.context().addCookies(cookies);
     await page.goto('/web/index.php/dashboard/index');
-    const alive = /\/dashboard/.test(page.url());
-    await page.close();
-    return alive;
+    return /\/dashboard/.test(page.url());
 }
 
 // Runs once before all tests. Every test then starts with the session in user.json
-setup('authenticate', async ({ page, browser, baseURL, loginPage }) => {
-    if (!readSavedSession()) {
+setup('authenticate', async ({ page, loginPage }) => {
+    const savedSession = readSavedSession();
+
+    if (!savedSession) {
         log('No data in user.json -> login');
-    } else if (await isSessionAlive(browser, baseURL)) {
+    } else if (await isSessionAlive(page, savedSession.cookies)) {
         log('Session alive -> reuse it, no login');
         return;
     } else {
         log('Session expired -> login again');
+        await page.context().clearCookies();
     }
 
     await loginPage.navigate();
