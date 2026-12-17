@@ -83,6 +83,12 @@ test.describe('update all personal details', () => {
         await employeeDetailPage.expectCustomField(detail)
 
     });
+      test(`update Attachment successfully`, async ({ page, employeeDetailPage }) => {
+        await employeeDetailPage.uploadAttachment('fox.jpg');
+        await page.reload(); //reload to prove save function works
+        await employeeDetailPage.expectCustomField(detail)
+
+    });
 
         test.afterEach('Delete the setup employee - update employee', async ({ dashboardPage, employeeListPage }) => {
         if (!employeeId) return;
