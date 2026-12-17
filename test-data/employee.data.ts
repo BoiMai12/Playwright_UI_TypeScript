@@ -20,7 +20,7 @@ export function buildEmployee(overrides: Partial<EmployeeData> = {}): EmployeeDa
     return {
         firstName: 'Auto',
         middleName: 'M',
-        lastName: `User${uid}`,
+        lastName: `User${id}`,
         ...overrides,
     };
 }
@@ -30,7 +30,7 @@ export function buildEmployee(overrides: Partial<EmployeeData> = {}): EmployeeDa
 export const NATIONALITY = { THAI: 'Thai', JAPANESE: 'Japanese', AMERICAN: 'American' } as const;
 export const MARITAL_STATUS = { SINGLE: 'Single', MARRIED: 'Married', OTHER: 'Other' } as const;
 export const GENDER = { MALE: 'Male', FEMALE: 'Female' } as const
-
+export type Gender = (typeof GENDER)[keyof typeof GENDER]
 export type PersonalDetails = {
     firstName: string;
     middleName: string;
@@ -42,7 +42,7 @@ export type PersonalDetails = {
     nationality: string;
     maritalStatus: string;
     dateOfBirth: string;    // yyyy-dd-mm
-    gender: 'Male' | 'Female';
+    gender: Gender;
 }
 
 export function buildPersonalDetails(overrides: Partial<PersonalDetails> = {}): PersonalDetails {
@@ -67,11 +67,13 @@ export function buildPersonalDetails(overrides: Partial<PersonalDetails> = {}): 
 // ----- Update: Custom Fields form -----
 export const BLOOD_TYPE = { A_POS: 'A+', B_POS: 'B+', O_POS: 'O+', AB_POS: 'AB+' } as const;
 
+// using define method
 export type CustomFields = {
     bloodType: string;
     testField: string
 };
 
+//using for test data
 export function buildCustomFields(overrides: Partial<CustomFields> = {}): CustomFields {
     return {
         bloodType: BLOOD_TYPE.O_POS,
