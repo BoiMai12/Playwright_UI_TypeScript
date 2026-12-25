@@ -47,7 +47,7 @@ export class DashboardPage {
         await this.toggleButton.click();
     }
 
-    async clickOnMenuItem(name: string): Promise<void>{
+    async navigateTo(name: string): Promise<void>{
         await this.menuItem(name).click();
     }
     async searchMenuItem(name: string): Promise<void>{
@@ -57,6 +57,7 @@ export class DashboardPage {
     async clearSearchBox(): Promise<void>{
         await this.searchTextbox.clear()
     }
+
 
 
 }

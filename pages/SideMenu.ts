@@ -19,4 +19,5 @@ export class SideMenu {
         await this.item(name).click();
         await expect(this.page).toHaveURL(MENU[name])
     }
+    
 }

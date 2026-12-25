@@ -11,7 +11,7 @@ test.beforeEach(async ({ page, dashboardPage }) => {
     await expect(page).toHaveURL(/dashboard/);
 });
 
-test.describe('Sidepanel UI', () => {
+test.describe('Sidepanel UI', { tag: ['@dashboard', '@regression'] }, () => {
     test(`Sidepanel toggle collapse and expands on the menu`, async ({ page, dashboardPage }) => {
 
 
@@ -35,7 +35,7 @@ test.describe('Sidepanel UI', () => {
 
     })
 
-    test(`Sidepanel has the correct menu items`, async ({ page, dashboardPage }) => {
+    test(`Sidepanel has the correct menu items`, { tag: '@smoke' }, async ({ page, dashboardPage }) => {
 
         await expect(dashboardPage.menuItems).toHaveCount(EXPECTED_MENU.length);
         const count = await dashboardPage.menuItems.count();
@@ -90,7 +90,7 @@ test.describe('Sidepanel UI', () => {
 })
 
 
-test.describe('Responsive', () => {
+test.describe('Responsive', { tag: ['@dashboard', '@regression', '@mobile'] }, () => {
     test.use({ viewport: { width: 375, height: 667 } });
     test(`sidepanel is hidden on mobile`, async ({ page, dashboardPage }) => {
         await expect(dashboardPage.panel).toBeHidden()
