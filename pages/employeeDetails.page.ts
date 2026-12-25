@@ -22,6 +22,7 @@ export class EmployeeDetailsPage {
     readonly attachmentForm: Locator;
     readonly addButton: Locator;
     readonly attachmentFileName: Locator;
+    
 
 
     constructor(private readonly page: Page) {
@@ -30,12 +31,14 @@ export class EmployeeDetailsPage {
         this.customForm = page.locator('form')
             .filter({ has: page.getByText('Blood Type', { exact: true }) });
 
-        this.attachmentForm = page.locator('.orangehrm-attachment')
-        this.addButton = page.getByRole('button', { name: 'Add' })
-        this.browseAttachment = page.getByText('Browse')
+        this.attachmentForm = page.locator('.orangehrm-attachment');
+        this.addButton = page.getByRole('button', { name: 'Add' });
+        this.browseAttachment = page.getByText('Browse');
         this.attachmentFileName = page.locator('.div.oxd-file-div')
             .filter({ has: this.browseAttachment })
-            .locator('.oxd-file-input-div')
+            .locator('.oxd-file-input-div');
+         
+
     }
 
     textbox(label: FieldLabel): Locator {
@@ -44,6 +47,10 @@ export class EmployeeDetailsPage {
             .filter({ has: this.page.getByLabel(label, { exact: true }) })
             .filter({ hasNot: this.page.locator('.oxd-input-group') })
             .getByRole('textbox')
+    }
+
+    attachmentOnList(imageName: string): Locator{
+        return this.page.getByRole('cell', { name: imageName, exact: true });
     }
 
 

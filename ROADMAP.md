@@ -3,8 +3,10 @@
 > Tick a box by changing `- [ ]` to `- [x]`.
 > Tip: with the **Markdown All in One** extension, put the cursor on a line and press `Alt+C` to toggle.
 > Legend: ☐ not started · ◐ in progress · ☑ done
+> Last progress check: 2026-12-18 (compared against the code on branch `UpdateEmployeeDetail`)
 
-**Progress:** Lesson 0 ◐ · 1 ◐ · 2 ☐ · 3 ☐ · 4 ☐ · 5 ☐ · 6 ☐ · 7 ☐ · 8 ☐ · 9 ☐ · 10 ☐
+**Progress:** Lesson 0 ◐ · 1 ◐ · 2 ☑ · 3 ◐ · 4 ◐ · 5 ◐ · 6 ☐ · 7 ☐ · 8 ☐ · 9 ☐ · 10 ☐
+**Design patterns track:** DP1 POM ☐ · DP2 Fixtures ☐ · DP3 Data-driven ◐ · DP4 Capstone ☐
 
 ---
 
@@ -30,9 +32,9 @@
 ## Lesson 1: Locators and assertions
 **Learn**
 - [x] Locator priority: `getByRole` > `getByLabel`/`getByPlaceholder` > `getByText` > `getByTestId` > CSS/XPath
-- [ ] `.filter({ hasText })`, `.filter({ has })`, chaining locators
+- [x] `.filter({ hasText })`, `.filter({ has })`, chaining locators
 - [x] Strict mode vs `nth()` / `first()`
-- [ ] Assertions that retry automatically (`toBeVisible`, `toHaveText`, `toHaveCount`, `toHaveURL`)
+- [x] Assertions that retry automatically (`toBeVisible`, `toHaveText`, `toHaveCount`, `toHaveURL`)
 - [ ] `expect.soft` and `expect.poll`
 
 **Assignment: `tests/dashboard.spec.ts`**
@@ -46,15 +48,15 @@
 
 ## Lesson 2: Reusing the login (auth state)
 **Learn**
-- [ ] `storageState`
-- [ ] Setup project + `dependencies` in the config
-- [ ] Starting a test logged out: `test.use({ storageState: { cookies: [], origins: [] } })`
+- [x] `storageState`
+- [x] Setup project + `dependencies` in the config
+- [x] Starting a test logged out: `test.use({ storageState: { cookies: [], origins: [] } })`
 
 **Assignment**
-- [ ] Create `tests/auth.setup.ts` that saves the state to `playwright/.auth/admin.json`
-- [ ] Add a `setup` project; make `chromium` depend on it
-- [ ] Login tests still start logged out
-- [ ] Dashboard tests no longer call `login()`
+- [x] Create `tests/auth.setup.ts` that saves the state to `playwright/.auth/admin.json` (saved as `user.json`, and it reuses the session while it is still valid)
+- [x] Add a `setup` project; make `chromium` depend on it
+- [x] Login tests still start logged out
+- [x] Dashboard tests no longer call `login()`
 
 **Interview**
 - [ ] "How do you avoid logging in before every test?"
@@ -67,13 +69,13 @@
 
 **Assignment**
 - [ ] `pages/base.page.ts`
-- [ ] `pages/components/sidebar.component.ts`: `navigateTo(menu)`
+- [ ] `pages/components/sidebar.component.ts`: `navigateTo(menu)` (◐ `pages/SideMenu.ts` has it, but it is not in `components/` and is not used yet)
 - [ ] `pages/components/toast.component.ts`: `expectSuccess(message)`
 - [ ] `pages/components/table.component.ts`: `getRowByText()`, `getCell()`
-- [ ] `pages/dashboard.page.ts`
-- [ ] `pages/pim/employee-list.page.ts`
-- [ ] `pages/pim/add-employee.page.ts`
-- [ ] Register all pages as fixtures in `test.fixture.ts`
+- [x] `pages/dashboard.page.ts`
+- [ ] `pages/pim/employee-list.page.ts` (◐ exists as `pages/employeeList.page.ts`; move it to `pim/`)
+- [ ] `pages/pim/add-employee.page.ts` (◐ exists as `pages/addEmployee.page.ts`; move it to `pim/`)
+- [ ] Register all pages as fixtures in `test.fixture.ts` (◐ all except `SideMenu`)
 
 **Interview**
 - [ ] "Explain your framework structure" (practise saying it out loud)
@@ -82,7 +84,7 @@
 **Learn**
 - [ ] `@faker-js/faker`
 - [ ] Generating tests from an array
-- [ ] `test.describe`, `beforeEach`, `afterEach`
+- [x] `test.describe`, `beforeEach`, `afterEach`
 - [ ] Tags (`{ tag: '@smoke' }`) and `--grep`
 - [ ] `test.skip`, `test.fixme`, `test.slow`, `test.step`
 
@@ -93,18 +95,18 @@
 
 ## Lesson 5: Hard UI widgets
 **Learn**
-- [ ] Custom dropdowns (`.oxd-select-text`)
+- [x] Custom dropdowns (`.oxd-select-text`)
 - [ ] Autocomplete inputs
-- [ ] Date pickers
-- [ ] File upload: `setInputFiles`
-- [ ] Confirm modals and checkboxes
+- [x] Date pickers (typed into the input in `fillDate()`)
+- [x] File upload: `setInputFiles`
+- [ ] Confirm modals and checkboxes (◐ confirm modal done in `deleteEmployeeById()`; checkboxes not yet)
 - [ ] iframes and new tabs: `context.waitForEvent('page')`
 
 **Assignment**
 - [ ] Admin → Add User: role dropdown + Employee Name autocomplete + status + password → save
 - [ ] PIM → Add Employee: upload a profile photo from `test-data/avatar.png`
 - [ ] Delete a user and confirm in the modal
-- [ ] Reusable helper `selectOxdOption(label, value)`
+- [ ] Reusable helper `selectOxdOption(label, value)` (◐ `selectedDropdown()` in `employeeDetails.page.ts`; move it to a shared component in DP1)
 
 ## Lesson 6: Network and API
 **Learn**
@@ -171,20 +173,116 @@
 
 ---
 
+# 🧱 Design patterns track: POM · Fixtures · Data-driven
+> Goes deeper than Lessons 3 and 4. Do them in this order: **DP1 → DP2 → DP3** (fixtures need clean page objects; data-driven tests need fixtures to create and clean up data).
+> Each pattern has 3 steps: **Learn** the idea → **Refactor** existing code → **Build** something new. Finish each one by explaining it out loud in 2 minutes.
+
+## DP1: Page Object Model (about 1 week)
+**Learn**
+- [ ] One class per page or component: locators and actions live there; tests read like plain steps
+- [ ] Composition over inheritance: shared UI (sidebar, toast, table, dropdown) is a *component* that pages hold
+- [ ] Where assertions belong: tests verify results; page objects only *wait for readiness*. Pick one rule
+- [ ] Locator methods (`item(name)`) vs fixed locators (`readonly saveBtn`); typed names (`type ButtonName = ...`)
+
+**Refactor: problems already in the code**
+- [ ] P1: `successToast()`, `PLACEHOLDERS` and `button()` are copied across pages (`employeeDetails.page.ts`, `employeeList.page.ts`, `addEmployee.page.ts`)
+- [ ] P2: two classes handle the sidebar: `SideMenu.ts` (imported but unused) and `dashboard.page.ts`
+- [ ] P3: `EmployeeDetailsPage.navigateAddEmployee()` belongs to another page
+- [ ] P4: `pages/timeRandom.ts` is a utility, not a page, and `randomEmployeeId` also exists in `test-data/utils.ts`
+- [ ] P5: `expectCustomField()` checks the **Nationality** dropdown for the blood type
+- [ ] P6: selector `'.div.oxd-file-div'` has a stray `.`, so it matches nothing
+- [ ] P7: `EmployeeListPage.button()` takes an `exact` parameter that it never uses
+
+**Assignment**
+- [ ] `pages/components/`: `toast.component.ts`, `sidebar.component.ts` (merges P2), `oxd-select.component.ts` (move `dropdown`/`selectedDropdown` here), `table.component.ts` (`rowByText`, `cell(row, col)`)
+- [ ] `pages/base.page.ts` with only `page`, `toast` and `sidebar`. Write one paragraph on why BasePage should stay small
+- [ ] Move utilities from `pages/` to `utils/`; fix P3, P5, P6 and P7
+- [ ] Choose the assertion rule (`updatePersonalDetails()` currently asserts the toast inside the page object) and apply it to every page
+- [ ] Build `pages/admin/addUser.page.ts` from existing components only (almost no new locator code)
+
+**Done when**
+- [ ] No duplicate locator remains in `pages/`; every spec reads like plain steps
+
+**Interview**
+- [ ] "Should page objects contain assertions?" Explain the rule you chose
+- [ ] "Explain your framework structure"
+
+## DP2: Fixtures (about 1 week)
+**Learn**
+- [ ] `test.extend<T>()`: code before `use()` is setup, code after it is teardown
+- [ ] Fixtures vs `beforeEach`/`afterEach`: lazy (only run when a test asks), composable, teardown always runs
+- [ ] Test-scoped vs worker-scoped (`{ scope: 'worker' }`); `auto: true` fixtures
+- [ ] Option fixtures (`[value, { option: true }]`) with `test.use()`
+- [ ] `mergeTests()` to split fixtures across files
+
+**Refactor: problems already in the code**
+- [ ] F1: both `describe` blocks in `tests/addEmployee.spec.ts` repeat "create employee → delete in afterEach" with a shared `let employeeId`
+- [ ] F2: `test.describe('...', async () =>`: describe callbacks must not be `async`
+- [ ] F3: the attachment test uses `detail`, which is never defined, so the file won't compile
+- [ ] F4: `console.log('coookie', ...)` left in hooks and tests
+
+**Assignment**
+- [ ] ⭐ `createdEmployee` fixture: creates an employee, gives `{ id, data }` to the test, deletes it after `use()`. Remove every `beforeEach`/`afterEach` from `addEmployee.spec.ts`
+- [ ] Split into `fixtures/pages.fixture.ts` + `fixtures/data.fixture.ts`, combined with `mergeTests` in `fixtures/index.ts`
+- [ ] Worker-scoped `testRunId` (e.g. `W1-ab3`) added to every employee name; run with `--workers=4` and check the names in the UI
+- [ ] Option fixture `employeeOverrides` → `test.use({ employeeOverrides: { middleName: '' } })`
+- [ ] `auto` fixture: when a test fails, attach a screenshot and the employee ID with `testInfo.attach`
+- [ ] Fix F2, F3 and F4
+
+**Done when**
+- [ ] Specs have no `let` variables for shared state
+- [ ] A failing test still cleans up its data (test it with a `throw` before the assertion)
+
+**Interview**
+- [ ] "Why fixtures instead of `beforeEach`?" Show the before/after of `addEmployee.spec.ts`
+- [ ] "When would you use a worker-scoped fixture?"
+
+## DP3: Data-driven testing (about 1 week)
+**Learn**
+- [x] Builder/factory with overrides: `buildEmployee({ lastName: 'X' })` (already used here)
+- [ ] Parameterized tests: `for (const c of cases) test(\`... ${c.name}\`, ...)`; test titles must be unique
+- [ ] Data sources: TS arrays → JSON → CSV, and when each one makes sense
+- [ ] Test design: equivalence partitioning, boundary values, negative cases
+- [ ] `@faker-js/faker` with a seed so a failing run can be reproduced
+- [ ] Tags (`@smoke`, `@regression`) and `--grep`
+
+**Assignment**
+- [ ] Negative matrix: loop over `invalidPersonalDetails` (`test-data/employee.invalid.ts`, unused today); fill → save → assert the error under that field. Add a page method `fieldError(label)`
+- [ ] Boundary matrix: loop over `boundaryNames`; save works and the value survives `reload()`
+- [ ] Login matrix from `test-data/login.cases.json` (empty user, empty password, wrong user, wrong password, whitespace, case sensitivity)
+- [ ] CSV source: `test-data/nationality.csv` + small parser `utils/csv.ts`, one test per row
+- [ ] Faker: replace `uid()` names with faker data; seed from `process.env.SEED`; print the seed when a test fails and reproduce it with `SEED=...`
+- [ ] Bug: `TEST_DATA_DIR` in `test-data/utils.ts` uses `'../../test-data/Images'`, which points outside the project. It should be `'Images'` relative to `__dirname`
+- [ ] Tag one case per matrix `@smoke` and run `npx playwright test --grep @smoke`
+
+**Done when**
+- [ ] Adding a new test case means adding **one line of data** and no new test code
+
+**Interview**
+- [ ] "How do you keep data-driven tests independent in parallel runs?" (unique data, `testRunId`, fixture teardown)
+
+## DP4: Patterns capstone
+- [ ] "Admin creates an ESS user for a new employee → log in as that user → check the limited menu"
+  - [ ] POM: built from components
+  - [ ] Fixtures: `createdEmployee` + a new `createdUser` with teardown
+  - [ ] Data-driven: role matrix `[{ role: 'ESS', menu: [...] }, { role: 'Admin', menu: [...] }]`
+
+---
+
 ## 🔧 Review feedback (2026-12-04)
 Fix these before ticking off Lesson 1.
 
 **Bugs: tests that cannot pass or that check nothing**
-- [ ] `pages/dashboard.page.ts` `searchMenuItem()`: calls `this.searchMenuItem.fill('')` (the method itself). Use `this.searchTextbox.fill(name)`
-- [ ] `clearSearchBox()` is used in the specs but missing from `DashboardPage`
+- [x] `pages/dashboard.page.ts` `searchMenuItem()`: calls `this.searchMenuItem.fill('')` (the method itself). Use `this.searchTextbox.fill(name)`
+- [x] `clearSearchBox()` is used in the specs but missing from `DashboardPage`
 - [ ] `menuTexts` selector `'.oxd-text--span oxd-main-menu-item--name'` is missing a `.` before `oxd-main-menu-item--name`, so it matches nothing
-- [ ] Missing `await` before `expect(locator)...` in the icon/text, search and clear-search tests. Without `await` the assertion never runs and the test passes anyway
-- [ ] `expect(menuItems.count()).toBeGreaterThan(1)`: `count()` returns a Promise, and searching `adm` gives **1** item. Use `await expect(menuItems).toHaveCount(1)`
-- [ ] `not.toHaveText('abcdef')` after `toHaveCount(0)` adds nothing; remove it
+- [x] Missing `await` before `expect(locator)...` in the icon/text, search and clear-search tests. Without `await` the assertion never runs and the test passes anyway
+- [x] `expect(menuItems.count()).toBeGreaterThan(1)`: `count()` returns a Promise, and searching `adm` gives **1** item. Use `await expect(menuItems).toHaveCount(1)`
+- [x] `not.toHaveText('abcdef')` after `toHaveCount(0)` adds nothing; remove it
 
 **Cleanup**
-- [ ] `tests/dashboardClaude.spec.ts` duplicates `tests/dashboard.spec.ts`, so every test runs twice. Delete one of them
-- [ ] Remove `console.log` from the tests (`login.spec.ts`, the menu-count test)
+- [x] `tests/dashboardClaude.spec.ts` duplicates `tests/dashboard.spec.ts`, so every test runs twice. Delete one of them
+- [ ] Remove `console.log` from the tests (`login.spec.ts`, the menu-count test, and the new cookie logs in `dashboard.spec.ts` / `addEmployee.spec.ts`)
 - [ ] Typo `/bi-chevron-lef/` → `/bi-chevron-left/` in the toggle test
 - [ ] `expectMenuItemActive()` puts assertions inside the page object (see the Lesson 3 rule) and nothing calls it. Remove it or move it into the test
 - [ ] Remove unused `page` parameters from the test signatures

@@ -5,7 +5,7 @@ import { buildEmployee, buildPersonalDetails, buildCustomFields } from '../test-
 
 
 
-test.describe('Add new Employee', async () => {
+test.describe('Add new Employee', { tag: ['@pim', '@regression'] }, async () => {
     // Employee Id of the employee created in the current test (undefined = nothing to clean up)
     let employeeId: string | undefined;
     test.beforeEach('Navigate to add employee page', async ({ page, context, dashboardPage, employeeListPage }) => {
@@ -24,7 +24,7 @@ test.describe('Add new Employee', async () => {
 
     })
 
-    test(`add new Employee successfully`, async ({ page, addEmployeePage,  }) => {
+    test(`add new Employee successfully`, { tag: '@smoke' }, async ({ page, addEmployeePage,  }) => {
         const employee = buildEmployee()
         await addEmployeePage.addNewEmployee(employee);
         await expect(page).toHaveURL(/\/pim\/viewPersonalDetails/);
@@ -35,7 +35,7 @@ test.describe('Add new Employee', async () => {
         await expect(addEmployeePage.field('lastName')).toHaveValue(employee.lastName);
     });
 
-    test(`add new Employee without fill data `, async ({ addEmployeePage }) => {
+    test(`add new Employee without fill data `,  { tag: ['@smoke', '@regression']},async ({ addEmployeePage }) => {
 
         const firstNameError = addEmployeePage.errorMessageByPlaceholder('First Name');
         const lastNameError = addEmployeePage.errorMessageByPlaceholder('Last Name');
@@ -53,7 +53,7 @@ test.describe('Add new Employee', async () => {
 
 
 
-test.describe('update all personal details', () => {
+test.describe('update all personal details', { tag: ['@pim', '@regression'] }, () => {
     let employeeId: string | undefined;
     test.beforeEach('Delete the setup employee - add employee',async ({ page, context, dashboardPage, employeeListPage, addEmployeePage, employeeDetailPage }) => {
         const storage = await context.cookies();
@@ -69,14 +69,14 @@ test.describe('update all personal details', () => {
         employeeId = await employeeDetailPage.getEmployeeId();
     })
 
-    test(`update Personal detail successfully`, async ({ page, employeeDetailPage }) => {
+    test(`update Personal detail successfully`, { tag: ['@smoke', '@E2E','@regression']}, async ({ page, employeeDetailPage }) => {
         const detail = buildPersonalDetails();
         await employeeDetailPage.updatePersonalDetails(detail);
         await page.reload(); //reload to prove save function works
         await employeeDetailPage.expectPersonalDetails(detail)
 
     });
-    test(`update Custom fields successfully`, async ({ page, employeeDetailPage }) => {
+    test(`update Custom fields successfully`, { tag: ['@smoke','@E2E' '@regression']}, async ({ page, employeeDetailPage }) => {
         const detail = buildCustomFields();
         await employeeDetailPage.updateCustomFields(detail);
         await page.reload(); //reload to prove save function works
@@ -86,7 +86,7 @@ test.describe('update all personal details', () => {
       test(`update Attachment successfully`, async ({ page, employeeDetailPage }) => {
         await employeeDetailPage.uploadAttachment('fox.jpg');
         await page.reload(); //reload to prove save function works
-        await employeeDetailPage.expectCustomField(detail)
+        // await employeeDetailPage.expectup //need to write the step assertion
 
     });
 

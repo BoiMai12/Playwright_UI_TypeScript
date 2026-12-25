@@ -4,7 +4,7 @@ import { test, expect } from '../fixtures/test.fixture';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 
-test(`login successfully`, async ({ page, loginPage }) => {
+test(`login successfully`, { tag: ['@login', '@smoke', '@regression'] }, async ({ page, loginPage }) => {
 
     await loginPage.navigate();
     console.log(`Current URL: ${page.url()}`);
@@ -18,7 +18,7 @@ test(`login successfully`, async ({ page, loginPage }) => {
 });
 
 
-test(`login failed`, async ({ page, loginPage }) => {
+test(`login failed`, { tag: ['@login', '@regression'] }, async ({ page, loginPage }) => {
     await loginPage.navigate();
     console.log(`Current URL: ${page.url()}`);
 

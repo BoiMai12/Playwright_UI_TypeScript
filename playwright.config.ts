@@ -10,7 +10,6 @@ const testEnv = process.env.TEST_ENV || 'staging';
 dotenv.config({
   path: path.resolve(process.cwd(), `ENV/.env.${testEnv}`)
 });
-
 // 3. Path where the logged-in browser state is saved 
 export const STORAGE_STATE = path.join(process.cwd(), 'playwright/.auth/user.json') 
 
